@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rescue.mapper.AdoptionApplyMapper">
+
+    <!-- 领养申请结果映射 -->
+    <resultMap id="BaseResultMap" type="com.rescue.entity.AdoptionApply">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="animal_id" property="animalId"/>
+        <result column="real_name" property="realName"/>
+        <result column="phone" property="phone"/>
+        <result column="address" property="address"/>
+        <result column="reason" property="reason"/>
+        <result column="experience" property="experience"/>
+        <result column="audit_status" property="auditStatus"/>
+        <result column="audit_remark" property="auditRemark"/>
+        <result column="audit_time" property="auditTime"/>
+        <result column="audit_by" property="auditBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="animal_name" property="animalName"/>
+        <result column="username" property="username"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        ap.id, ap.user_id, ap.animal_id, ap.real_name, ap.phone, ap.address, ap.reason,
+        ap.experience, ap.audit_status, ap.audit_remark, ap.audit_time, ap.audit_by, ap.create_time
+    </sql>
+
+    <!-- 分页查询领养申请列表（关联动物表和用户表） -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               a.animal_name,
+               u.username
+        FROM adoption_apply ap
+        LEFT JOIN animal_info a ON ap.animal_id = a.id
+        LEFT JOIN sys_user u ON ap.user_id = u.id
+        <where>
+            <if test="realName != null and realName != ''">
+                AND ap.real_name LIKE CONCAT('%', #{realName}, '%')
+            </if>
+            <if test="auditStatus != null">
+                AND ap.audit_status = #{auditStatus}
+            </if>
+            <if test="startTime != null and startTime != ''">
+                AND ap.create_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND ap.create_time &lt;= #{endTime}
+            </if>
+            <if test="userId != null">
+                AND ap.user_id = #{userId}
+            </if>
+        </where>
+        ORDER BY ap.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 查询领养申请总数 -->
+    <select id="countList" resultType="long">
+        SELECT COUNT(*)
+        FROM adoption_apply ap
+        <where>
+            <if test="realName != null and realName != ''">
+                AND ap.real_name LIKE CONCAT('%', #{realName}, '%')
+            </if>
+            <if test="auditStatus != null">
+                AND ap.audit_status = #{auditStatus}
+            </if>
+            <if test="startTime != null and startTime != ''">
+                AND ap.create_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND ap.create_time &lt;= #{endTime}
+            </if>
+            <if test="userId != null">
+                AND ap.user_id = #{userId}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据ID查询领养申请详情 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               a.animal_name,
+               u.username
+        FROM adoption_apply ap
+        LEFT JOIN animal_info a ON ap.animal_id = a.id
+        LEFT JOIN sys_user u ON ap.user_id = u.id
+        WHERE ap.id = #{id}
+    </select>
+
+    <!-- 新增领养申请 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO adoption_apply (user_id, animal_id, real_name, phone, address, reason,
+                                     experience, audit_status, create_time)
+        VALUES (#{userId}, #{animalId}, #{realName}, #{phone}, #{address}, #{reason},
+                #{experience}, #{auditStatus}, NOW())
+    </insert>
+
+    <!-- 更新领养申请（审核） -->
+    <update id="update">
+        UPDATE adoption_apply
+        <set>
+            <if test="realName != null and realName != ''">real_name = #{realName},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="reason != null">reason = #{reason},</if>
+            <if test="experience != null">experience = #{experience},</if>
+            <if test="auditStatus != null">audit_status = #{auditStatus},</if>
+            <if test="auditRemark != null">audit_remark = #{auditRemark},</if>
+            <if test="auditTime != null">audit_time = #{auditTime},</if>
+            <if test="auditBy != null">audit_by = #{auditBy},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 待审核数量 -->
+    <select id="countPending" resultType="long">
+        SELECT COUNT(*) FROM adoption_apply WHERE audit_status = 0
+    </select>
+
+    <!-- 按月统计申请数量（近6个月，按审核状态分组） -->
+    <select id="countByMonth" resultType="java.util.Map">
+        SELECT DATE_FORMAT(create_time, '%Y-%m') AS month,
+               audit_status AS auditStatus,
+               COUNT(*) AS count
+        FROM adoption_apply
+        WHERE create_time &gt;= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+        GROUP BY DATE_FORMAT(create_time, '%Y-%m'), audit_status
+        ORDER BY month ASC
+    </select>
+
+</mapper>

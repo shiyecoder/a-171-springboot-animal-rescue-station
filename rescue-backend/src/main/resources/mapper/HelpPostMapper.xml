@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rescue.mapper.HelpPostMapper">
+
+    <!-- 求助帖子结果映射 -->
+    <resultMap id="BaseResultMap" type="com.rescue.entity.HelpPost">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="image" property="image"/>
+        <result column="location" property="location"/>
+        <result column="contact" property="contact"/>
+        <result column="status" property="status"/>
+        <result column="handle_remark" property="handleRemark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="username" property="username"/>
+        <result column="nickname" property="nickname"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        h.id, h.user_id, h.title, h.content, h.image, h.location,
+        h.contact, h.status, h.handle_remark, h.create_time, h.update_time
+    </sql>
+
+    <!-- 分页查询帖子列表（关联用户表） -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.username,
+               u.nickname
+        FROM help_post h
+        LEFT JOIN sys_user u ON h.user_id = u.id
+        <where>
+            <if test="title != null and title != ''">
+                AND h.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="status != null">
+                AND h.status = #{status}
+            </if>
+            <if test="userId != null">
+                AND h.user_id = #{userId}
+            </if>
+        </where>
+        ORDER BY h.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 查询帖子总数 -->
+    <select id="countList" resultType="long">
+        SELECT COUNT(*)
+        FROM help_post h
+        <where>
+            <if test="title != null and title != ''">
+                AND h.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="status != null">
+                AND h.status = #{status}
+            </if>
+            <if test="userId != null">
+                AND h.user_id = #{userId}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据ID查询帖子详情 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.username,
+               u.nickname
+        FROM help_post h
+        LEFT JOIN sys_user u ON h.user_id = u.id
+        WHERE h.id = #{id}
+    </select>
+
+    <!-- 新增帖子 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO help_post (user_id, title, content, image, location, contact, status,
+                               create_time, update_time)
+        VALUES (#{userId}, #{title}, #{content}, #{image}, #{location}, #{contact}, #{status},
+                NOW(), NOW())
+    </insert>
+
+    <!-- 更新帖子 -->
+    <update id="update">
+        UPDATE help_post
+        <set>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="contact != null">contact = #{contact},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="handleRemark != null">handle_remark = #{handleRemark},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除帖子 -->
+    <delete id="deleteById">
+        DELETE FROM help_post WHERE id = #{id}
+    </delete>
+
+    <!-- 统计处理率（已解决/总数） -->
+    <select id="countProcessRate" resultType="java.util.Map">
+        SELECT COUNT(*) AS total,
+               SUM(CASE WHEN status = 2 THEN 1 ELSE 0 END) AS solved
+        FROM help_post
+    </select>
+
+    <!-- 查询最新求助帖 -->
+    <select id="findLatest" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.username,
+               u.nickname
+        FROM help_post h
+        LEFT JOIN sys_user u ON h.user_id = u.id
+        ORDER BY h.create_time DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

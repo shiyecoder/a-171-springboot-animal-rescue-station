@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rescue.mapper.FeedbackMapper">
+
+    <!-- 用户反馈结果映射 -->
+    <resultMap id="BaseResultMap" type="com.rescue.entity.Feedback">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="image" property="image"/>
+        <result column="reply" property="reply"/>
+        <result column="reply_by" property="replyBy"/>
+        <result column="reply_time" property="replyTime"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="username" property="username"/>
+        <result column="nickname" property="nickname"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        f.id, f.user_id, f.title, f.content, f.image, f.reply,
+        f.reply_by, f.reply_time, f.status, f.create_time
+    </sql>
+
+    <!-- 分页查询反馈列表（关联用户表） -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.username,
+               u.nickname
+        FROM feedback f
+        LEFT JOIN sys_user u ON f.user_id = u.id
+        <where>
+            <if test="title != null and title != ''">
+                AND f.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="status != null">
+                AND f.status = #{status}
+            </if>
+            <if test="userId != null">
+                AND f.user_id = #{userId}
+            </if>
+        </where>
+        ORDER BY f.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 查询反馈总数 -->
+    <select id="countList" resultType="long">
+        SELECT COUNT(*)
+        FROM feedback f
+        <where>
+            <if test="title != null and title != ''">
+                AND f.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="status != null">
+                AND f.status = #{status}
+            </if>
+            <if test="userId != null">
+                AND f.user_id = #{userId}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据ID查询反馈详情 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.username,
+               u.nickname
+        FROM feedback f
+        LEFT JOIN sys_user u ON f.user_id = u.id
+        WHERE f.id = #{id}
+    </select>
+
+    <!-- 新增反馈 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO feedback (user_id, title, content, image, status, create_time)
+        VALUES (#{userId}, #{title}, #{content}, #{image}, #{status}, NOW())
+    </insert>
+
+    <!-- 更新反馈（回复） -->
+    <update id="update">
+        UPDATE feedback
+        <set>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="reply != null">reply = #{reply},</if>
+            <if test="replyBy != null">reply_by = #{replyBy},</if>
+            <if test="replyTime != null">reply_time = #{replyTime},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除反馈 -->
+    <delete id="deleteById">
+        DELETE FROM feedback WHERE id = #{id}
+    </delete>
+
+</mapper>

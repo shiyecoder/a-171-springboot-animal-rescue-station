@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rescue.mapper.RescueRecordMapper">
+
+    <!-- 救助记录结果映射 -->
+    <resultMap id="BaseResultMap" type="com.rescue.entity.RescueRecord">
+        <id column="id" property="id"/>
+        <result column="animal_id" property="animalId"/>
+        <result column="rescuer" property="rescuer"/>
+        <result column="rescue_location" property="rescueLocation"/>
+        <result column="rescue_time" property="rescueTime"/>
+        <result column="description" property="description"/>
+        <result column="image" property="image"/>
+        <result column="cost" property="cost"/>
+        <result column="status" property="status"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="animal_name" property="animalName"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        r.id, r.animal_id, r.rescuer, r.rescue_location, r.rescue_time, r.description,
+        r.image, r.cost, r.status, r.create_by, r.create_time, r.update_time
+    </sql>
+
+    <!-- 分页查询救助记录（关联动物表获取动物名称） -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               a.animal_name
+        FROM rescue_record r
+        LEFT JOIN animal_info a ON r.animal_id = a.id
+        <where>
+            <if test="rescuer != null and rescuer != ''">
+                AND r.rescuer LIKE CONCAT('%', #{rescuer}, '%')
+            </if>
+            <if test="rescueLocation != null and rescueLocation != ''">
+                AND r.rescue_location LIKE CONCAT('%', #{rescueLocation}, '%')
+            </if>
+            <if test="status != null">
+                AND r.status = #{status}
+            </if>
+            <if test="startTime != null and startTime != ''">
+                AND r.rescue_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND r.rescue_time &lt;= #{endTime}
+            </if>
+        </where>
+        ORDER BY r.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 查询救助记录总数 -->
+    <select id="countList" resultType="long">
+        SELECT COUNT(*)
+        FROM rescue_record r
+        <where>
+            <if test="rescuer != null and rescuer != ''">
+                AND r.rescuer LIKE CONCAT('%', #{rescuer}, '%')
+            </if>
+            <if test="rescueLocation != null and rescueLocation != ''">
+                AND r.rescue_location LIKE CONCAT('%', #{rescueLocation}, '%')
+            </if>
+            <if test="status != null">
+                AND r.status = #{status}
+            </if>
+            <if test="startTime != null and startTime != ''">
+                AND r.rescue_time &gt;= #{startTime}
+            </if>
+            <if test="endTime != null and endTime != ''">
+                AND r.rescue_time &lt;= #{endTime}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据ID查询救助记录 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               a.animal_name
+        FROM rescue_record r
+        LEFT JOIN animal_info a ON r.animal_id = a.id
+        WHERE r.id = #{id}
+    </select>
+
+    <!-- 新增救助记录 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO rescue_record (animal_id, rescuer, rescue_location, rescue_time, description,
+                                    image, cost, status, create_by, create_time, update_time)
+        VALUES (#{animalId}, #{rescuer}, #{rescueLocation}, #{rescueTime}, #{description},
+                #{image}, #{cost}, #{status}, #{createBy}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新救助记录 -->
+    <update id="update">
+        UPDATE rescue_record
+        <set>
+            <if test="animalId != null">animal_id = #{animalId},</if>
+            <if test="rescuer != null and rescuer != ''">rescuer = #{rescuer},</if>
+            <if test="rescueLocation != null">rescue_location = #{rescueLocation},</if>
+            <if test="rescueTime != null">rescue_time = #{rescueTime},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="cost != null">cost = #{cost},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除救助记录 -->
+    <delete id="deleteById">
+        DELETE FROM rescue_record WHERE id = #{id}
+    </delete>
+
+    <!-- 本月救助数量 -->
+    <select id="countThisMonth" resultType="long">
+        SELECT COUNT(*)
+        FROM rescue_record
+        WHERE YEAR(rescue_time) = YEAR(NOW()) AND MONTH(rescue_time) = MONTH(NOW())
+    </select>
+
+</mapper>

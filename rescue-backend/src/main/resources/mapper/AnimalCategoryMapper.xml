@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rescue.mapper.AnimalCategoryMapper">
+
+    <!-- 动物分类结果映射 -->
+    <resultMap id="BaseResultMap" type="com.rescue.entity.AnimalCategory">
+        <id column="id" property="id"/>
+        <result column="category_name" property="categoryName"/>
+        <result column="description" property="description"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, category_name, description, sort_order, status, create_time
+    </sql>
+
+    <!-- 查询所有启用的分类 -->
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM animal_category
+        WHERE status = 1
+        ORDER BY sort_order ASC
+    </select>
+
+    <!-- 分页查询分类列表 -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM animal_category
+        <where>
+            <if test="categoryName != null and categoryName != ''">
+                AND category_name LIKE CONCAT('%', #{categoryName}, '%')
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY sort_order ASC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 查询分类总数 -->
+    <select id="countList" resultType="long">
+        SELECT COUNT(*)
+        FROM animal_category
+        <where>
+            <if test="categoryName != null and categoryName != ''">
+                AND category_name LIKE CONCAT('%', #{categoryName}, '%')
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据ID查询分类 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM animal_category
+        WHERE id = #{id}
+    </select>
+
+    <!-- 新增分类 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO animal_category (category_name, description, sort_order, status, create_time)
+        VALUES (#{categoryName}, #{description}, #{sortOrder}, #{status}, NOW())
+    </insert>
+
+    <!-- 更新分类 -->
+    <update id="update">
+        UPDATE animal_category
+        <set>
+            <if test="categoryName != null and categoryName != ''">category_name = #{categoryName},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除分类 -->
+    <delete id="deleteById">
+        DELETE FROM animal_category WHERE id = #{id}
+    </delete>
+
+</mapper>

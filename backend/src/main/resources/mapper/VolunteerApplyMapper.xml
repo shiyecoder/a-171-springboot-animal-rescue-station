@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.animal.mapper.VolunteerApplyMapper">
+
+    <select id="selectPage" resultType="com.animal.entity.VolunteerApply">
+        SELECT va.*, u.username
+        FROM volunteer_apply va
+        LEFT JOIN sys_user u ON va.user_id = u.id
+        <where>
+            <if test="status != null">
+                AND va.status = #{status}
+            </if>
+            <if test="userId != null">
+                AND va.user_id = #{userId}
+            </if>
+        </where>
+        ORDER BY va.create_time DESC
+    </select>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="com.animal.entity.VolunteerApply">
+        SELECT va.*, u.username
+        FROM volunteer_apply va
+        LEFT JOIN sys_user u ON va.user_id = u.id
+        WHERE va.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.animal.entity.VolunteerApply" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO volunteer_apply (user_id, real_name, phone, specialty, service_time, reason, status, create_time)
+        VALUES (#{userId}, #{realName}, #{phone}, #{specialty}, #{serviceTime}, #{reason}, #{status}, NOW())
+    </insert>
+
+    <update id="update" parameterType="com.animal.entity.VolunteerApply">
+        UPDATE volunteer_apply
+        <set>
+            <if test="realName != null and realName != ''">real_name = #{realName},</if>
+            <if test="phone != null and phone != ''">phone = #{phone},</if>
+            <if test="specialty != null and specialty != ''">specialty = #{specialty},</if>
+            <if test="serviceTime != null and serviceTime != ''">service_time = #{serviceTime},</if>
+            <if test="reason != null and reason != ''">reason = #{reason},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="auditOpinion != null">audit_opinion = #{auditOpinion},</if>
+            <if test="auditTime != null">audit_time = #{auditTime},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM volunteer_apply WHERE id = #{id}
+    </delete>
+
+    <select id="countByStatus" resultType="java.util.Map">
+        SELECT status, COUNT(*) AS count FROM volunteer_apply GROUP BY status
+    </select>
+
+</mapper>

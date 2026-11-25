@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.animal.mapper.AdoptionApplyMapper">
+
+    <select id="selectPage" resultType="com.animal.entity.AdoptionApply">
+        SELECT aa.*, u.username, a.name AS animalName
+        FROM adoption_apply aa
+        LEFT JOIN sys_user u ON aa.user_id = u.id
+        LEFT JOIN animal_info a ON aa.animal_id = a.id
+        <where>
+            <if test="status != null">
+                AND aa.status = #{status}
+            </if>
+            <if test="userId != null">
+                AND aa.user_id = #{userId}
+            </if>
+        </where>
+        ORDER BY aa.create_time DESC
+    </select>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="com.animal.entity.AdoptionApply">
+        SELECT aa.*, u.username, a.name AS animalName
+        FROM adoption_apply aa
+        LEFT JOIN sys_user u ON aa.user_id = u.id
+        LEFT JOIN animal_info a ON aa.animal_id = a.id
+        WHERE aa.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.animal.entity.AdoptionApply" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO adoption_apply (user_id, animal_id, real_name, phone, address, experience, living_condition, reason, status, create_time)
+        VALUES (#{userId}, #{animalId}, #{realName}, #{phone}, #{address}, #{experience}, #{livingCondition}, #{reason}, #{status}, NOW())
+    </insert>
+
+    <update id="update" parameterType="com.animal.entity.AdoptionApply">
+        UPDATE adoption_apply
+        <set>
+            <if test="realName != null and realName != ''">real_name = #{realName},</if>
+            <if test="phone != null and phone != ''">phone = #{phone},</if>
+            <if test="address != null and address != ''">address = #{address},</if>
+            <if test="experience != null and experience != ''">experience = #{experience},</if>
+            <if test="livingCondition != null and livingCondition != ''">living_condition = #{livingCondition},</if>
+            <if test="reason != null and reason != ''">reason = #{reason},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="auditOpinion != null">audit_opinion = #{auditOpinion},</if>
+            <if test="auditTime != null">audit_time = #{auditTime},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM adoption_apply WHERE id = #{id}
+    </delete>
+
+</mapper>

@@ -1,0 +1,257 @@
+/**
+ * 全局移动端响应式适配
+ * 通过媒体查询 + Element Plus 深度选择器，对全站常用布局组件做统一适配，
+ * 无需逐页修改即可在手机/平板上获得可用体验。
+ *
+ * 断点：
+ *   - <= 768px  : 手机
+ *   - <= 992px  : 平板
+ */
+
+/* ================== 通用 ================== */
+html, body {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img, video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ================== 平板及以下 ================== */
+@media screen and (max-width: 992px) {
+  /* 让 el-row 在中等屏依然能换行 */
+  .el-row { flex-wrap: wrap; }
+
+  /* 后台主内容区域 padding 收紧 */
+  .admin-layout .el-main { padding: 12px !important; }
+
+  /* 通用 section 内容 */
+  .section-inner,
+  .page-inner {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+}
+
+/* ================== 手机 ================== */
+@media screen and (max-width: 768px) {
+
+  /* ---------- 全局排版 ---------- */
+  body { font-size: 14px; }
+
+  /* 让所有 el-col 在手机上独占一行（卡片网格变单列）。
+     若某些页面想要双列，可以在该页面 scoped 样式中再覆盖。 */
+  .el-col {
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+  }
+  /* 但是同一行中显式想保持 2 列的，可以加 .col-mobile-2 类 */
+  .el-col.col-mobile-2 {
+    max-width: 50% !important;
+    flex: 0 0 50% !important;
+  }
+
+  /* ---------- 表单（搜索栏） ---------- */
+  .el-form--inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 0;
+  }
+  .el-form--inline .el-form-item {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    margin-right: 0 !important;
+    margin-bottom: 0 !important;
+    width: 100% !important;
+  }
+  .el-form--inline .el-form-item__label {
+    flex: 0 0 56px;
+    width: 56px !important;
+    text-align: right;
+    padding-right: 8px;
+    box-sizing: border-box;
+  }
+  .el-form--inline .el-form-item__content {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto !important;
+    margin-left: 0 !important;
+  }
+  /* 强制所有输入控件撑满（覆盖行内 style="width: 180px" 等） */
+  .el-form--inline .el-form-item__content > .el-select,
+  .el-form--inline .el-form-item__content > .el-input,
+  .el-form--inline .el-form-item__content > .el-input-number,
+  .el-form--inline .el-form-item__content > .el-date-editor,
+  .el-form--inline .el-form-item__content > .el-cascader,
+  .el-form--inline .el-form-item__content > .el-autocomplete {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  /* 操作按钮所在的 form-item：让按钮自动换行并保持间距 */
+  .el-form--inline .el-form-item__content {
+    flex-wrap: wrap;
+    gap: 8px;
+    row-gap: 8px;
+  }
+  .el-form--inline .el-form-item .el-button {
+    margin-left: 0 !important;
+  }
+  .el-form--inline .el-form-item .el-button + .el-button {
+    margin-left: 0 !important;
+  }
+
+  /* ---------- 弹窗 ---------- */
+  .el-dialog,
+  .el-message-box {
+    width: 92% !important;
+    max-width: 92vw !important;
+    margin: 5vh auto !important;
+  }
+  .el-dialog__body { padding: 16px !important; }
+
+  /* ---------- 抽屉 ---------- */
+  .el-drawer.rtl,
+  .el-drawer.ltr { width: 80% !important; }
+  .el-drawer.ttb,
+  .el-drawer.btt { height: 70% !important; }
+
+  /* ---------- 表格：横向滚动 ---------- */
+  .el-table { font-size: 12px; }
+  .el-table .cell { padding: 0 6px; }
+
+  /* ---------- 分页 ---------- */
+  .el-pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 8px;
+  }
+  .el-pagination .el-pagination__sizes,
+  .el-pagination .el-pagination__jump { display: none !important; }
+  .el-pagination .el-pagination__total { width: 100%; text-align: center; }
+
+  /* ---------- 消息提示 ---------- */
+  .el-message {
+    min-width: 0 !important;
+    max-width: 90vw !important;
+  }
+  .el-notification {
+    width: 90vw !important;
+    max-width: 90vw !important;
+  }
+
+  /* ---------- 通用容器 ---------- */
+  .section-inner,
+  .page-inner {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  /* ---------- 首页 hero ---------- */
+  .hero-banner { height: 280px !important; }
+  .hero-title { font-size: 22px !important; }
+  .hero-subtitle { font-size: 13px !important; }
+  .hero-actions { flex-wrap: wrap; }
+  .hero-actions .el-button { padding: 8px 18px !important; font-size: 14px !important; }
+
+  /* ---------- 统计卡片网格 ---------- */
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  .stat-value { font-size: 20px !important; }
+
+  /* ---------- 公告 ---------- */
+  .notice-item { flex-direction: column !important; gap: 4px !important; }
+  .notice-date { width: auto !important; }
+
+  /* ---------- 登录/注册卡片 ---------- */
+  .login-card,
+  .register-card {
+    width: 88vw !important;
+    max-width: 88vw !important;
+  }
+  .card-header { padding: 20px 20px 12px !important; }
+  .card-header h1 { font-size: 18px !important; }
+  .card-body { padding: 20px 20px 16px !important; }
+
+  /* ---------- 后台 Dashboard 统计行 ---------- */
+  .dashboard-container {
+    height: auto !important;
+    min-height: calc(100vh - 60px);
+    overflow: visible !important;
+    padding: 10px !important;
+    gap: 10px !important;
+  }
+  .dashboard-container .stat-row {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  .dashboard-container .stat-row .stat-card {
+    flex: 1 0 calc(50% - 8px) !important;
+    min-width: calc(50% - 8px) !important;
+    height: 72px !important;
+    padding: 0 12px !important;
+  }
+  .dashboard-container .stat-card .stat-icon {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  .dashboard-container .stat-card .stat-value {
+    font-size: 18px !important;
+  }
+  .dashboard-container .stat-card .stat-info {
+    margin-left: 10px !important;
+  }
+  /* 图表行：移动端不再用 flex 等比拉伸，改为按需高度，每个图表独占一行 */
+  .dashboard-container .chart-row {
+    margin: 0 !important;
+    flex: none !important;
+    min-height: auto !important;
+    display: block !important;
+  }
+  .dashboard-container .chart-row .el-col {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+    margin-bottom: 10px;
+  }
+  .dashboard-container .chart-row .el-col:last-child {
+    margin-bottom: 0;
+  }
+  .dashboard-container .chart-card {
+    height: auto !important;
+    display: block !important;
+    margin-bottom: 0;
+  }
+  .dashboard-container .chart-body {
+    flex: none !important;
+    display: block !important;
+    height: 240px !important;
+    min-height: 240px !important;
+    width: 100% !important;
+  }
+
+  /* ---------- 后台标题/筛选栏 ---------- */
+  .filter-bar {
+    padding: 12px !important;
+  }
+
+  /* ---------- 隐藏侧边栏（由布局控制是否使用抽屉） ---------- */
+  .admin-layout .aside.aside-mobile-hidden { display: none !important; }
+
+  /* ---------- 头部紧凑 ---------- */
+  .admin-layout .header { padding: 0 12px !important; }
+  .admin-layout .header .username { display: none; }
+  .admin-layout .el-breadcrumb { display: none; }
+}
+
+/* ================== 超小屏 ================== */
+@media screen and (max-width: 380px) {
+  .stats-grid { grid-template-columns: 1fr !important; }
+  .dashboard-container .stat-row .stat-card {
+    flex: 1 0 100% !important;
+    min-width: 100% !important;
+  }
+}

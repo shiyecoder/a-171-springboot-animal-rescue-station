@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rescue.mapper.NoticeMapper">
+
+    <!-- 公告通知结果映射 -->
+    <resultMap id="BaseResultMap" type="com.rescue.entity.Notice">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="type" property="type"/>
+        <result column="is_top" property="isTop"/>
+        <result column="status" property="status"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="create_by_name" property="createByName"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        n.id, n.title, n.content, n.type, n.is_top, n.status,
+        n.create_by, n.create_time, n.update_time
+    </sql>
+
+    <!-- 分页查询公告列表（关联用户表获取创建人名称） -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.nickname AS create_by_name
+        FROM notice n
+        LEFT JOIN sys_user u ON n.create_by = u.id
+        <where>
+            <if test="title != null and title != ''">
+                AND n.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="type != null">
+                AND n.type = #{type}
+            </if>
+            <if test="status != null">
+                AND n.status = #{status}
+            </if>
+        </where>
+        ORDER BY n.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 查询公告总数 -->
+    <select id="countList" resultType="long">
+        SELECT COUNT(*)
+        FROM notice n
+        <where>
+            <if test="title != null and title != ''">
+                AND n.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="type != null">
+                AND n.type = #{type}
+            </if>
+            <if test="status != null">
+                AND n.status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据ID查询公告详情 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.nickname AS create_by_name
+        FROM notice n
+        LEFT JOIN sys_user u ON n.create_by = u.id
+        WHERE n.id = #{id}
+    </select>
+
+    <!-- 新增公告 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO notice (title, content, type, is_top, status, create_by, create_time, update_time)
+        VALUES (#{title}, #{content}, #{type}, #{isTop}, #{status}, #{createBy}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新公告 -->
+    <update id="update">
+        UPDATE notice
+        <set>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="isTop != null">is_top = #{isTop},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除公告 -->
+    <delete id="deleteById">
+        DELETE FROM notice WHERE id = #{id}
+    </delete>
+
+    <!-- 查询已发布的公告（前台用，置顶优先，时间倒序） -->
+    <select id="findPublished" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.nickname AS create_by_name
+        FROM notice n
+        LEFT JOIN sys_user u ON n.create_by = u.id
+        WHERE n.status = 1
+        ORDER BY n.is_top DESC, n.create_time DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

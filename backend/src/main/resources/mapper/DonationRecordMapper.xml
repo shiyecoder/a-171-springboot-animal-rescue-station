@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.animal.mapper.DonationRecordMapper">
+
+    <select id="selectPage" resultType="com.animal.entity.DonationRecord">
+        SELECT * FROM donation_record
+        <where>
+            <if test="donorName != null and donorName != ''">
+                AND donor_name LIKE CONCAT('%', #{donorName}, '%')
+            </if>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="com.animal.entity.DonationRecord">
+        SELECT * FROM donation_record WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.animal.entity.DonationRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO donation_record (user_id, donor_name, amount, description, donation_time, create_time)
+        VALUES (#{userId}, #{donorName}, #{amount}, #{description}, #{donationTime}, NOW())
+    </insert>
+
+    <update id="update" parameterType="com.animal.entity.DonationRecord">
+        UPDATE donation_record
+        <set>
+            <if test="donorName != null and donorName != ''">donor_name = #{donorName},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="donationTime != null">donation_time = #{donationTime},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM donation_record WHERE id = #{id}
+    </delete>
+
+    <select id="sumTotal" resultType="java.math.BigDecimal">
+        SELECT IFNULL(SUM(amount), 0) FROM donation_record
+    </select>
+
+    <select id="countByMonth" resultType="java.util.Map">
+        SELECT DATE_FORMAT(donation_time, '%Y-%m') AS month, SUM(amount) AS total
+        FROM donation_record
+        WHERE donation_time >= DATE_SUB(NOW(), INTERVAL 12 MONTH)
+        GROUP BY month
+        ORDER BY month
+    </select>
+
+</mapper>

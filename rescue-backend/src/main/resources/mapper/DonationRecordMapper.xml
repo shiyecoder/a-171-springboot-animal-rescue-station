@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rescue.mapper.DonationRecordMapper">
+
+    <!-- 捐赠记录结果映射 -->
+    <resultMap id="BaseResultMap" type="com.rescue.entity.DonationRecord">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="donor_name" property="donorName"/>
+        <result column="donation_type" property="donationType"/>
+        <result column="amount" property="amount"/>
+        <result column="goods_desc" property="goodsDesc"/>
+        <result column="remark" property="remark"/>
+        <result column="certificate_image" property="certificateImage"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, user_id, donor_name, donation_type, amount, goods_desc,
+        remark, certificate_image, status, create_time
+    </sql>
+
+    <!-- 分页查询捐赠记录 -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM donation_record
+        <where>
+            <if test="donorName != null and donorName != ''">
+                AND donor_name LIKE CONCAT('%', #{donorName}, '%')
+            </if>
+            <if test="donationType != null">
+                AND donation_type = #{donationType}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 查询捐赠记录总数 -->
+    <select id="countList" resultType="long">
+        SELECT COUNT(*)
+        FROM donation_record
+        <where>
+            <if test="donorName != null and donorName != ''">
+                AND donor_name LIKE CONCAT('%', #{donorName}, '%')
+            </if>
+            <if test="donationType != null">
+                AND donation_type = #{donationType}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            <if test="userId != null">
+                AND user_id = #{userId}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据ID查询捐赠记录 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM donation_record
+        WHERE id = #{id}
+    </select>
+
+    <!-- 新增捐赠记录 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO donation_record (user_id, donor_name, donation_type, amount, goods_desc,
+                                      remark, certificate_image, status, create_time)
+        VALUES (#{userId}, #{donorName}, #{donationType}, #{amount}, #{goodsDesc},
+                #{remark}, #{certificateImage}, #{status}, NOW())
+    </insert>
+
+    <!-- 更新捐赠记录状态 -->
+    <update id="update">
+        UPDATE donation_record
+        <set>
+            <if test="donorName != null and donorName != ''">donor_name = #{donorName},</if>
+            <if test="donationType != null">donation_type = #{donationType},</if>
+            <if test="amount != null">amount = #{amount},</if>
+            <if test="goodsDesc != null">goods_desc = #{goodsDesc},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="certificateImage != null">certificate_image = #{certificateImage},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除捐赠记录 -->
+    <delete id="deleteById">
+        DELETE FROM donation_record WHERE id = #{id}
+    </delete>
+
+    <!-- 本月捐赠总额（已确认的资金捐赠） -->
+    <select id="sumThisMonth" resultType="java.math.BigDecimal">
+        SELECT IFNULL(SUM(amount), 0)
+        FROM donation_record
+        WHERE status = 1
+          AND YEAR(create_time) = YEAR(NOW())
+          AND MONTH(create_time) = MONTH(NOW())
+    </select>
+
+    <!-- 按月统计捐赠金额（近12个月） -->
+    <select id="sumByMonth" resultType="java.util.Map">
+        SELECT DATE_FORMAT(create_time, '%Y-%m') AS month,
+               IFNULL(SUM(amount), 0) AS totalAmount
+        FROM donation_record
+        WHERE status = 1
+          AND create_time &gt;= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)
+        GROUP BY DATE_FORMAT(create_time, '%Y-%m')
+        ORDER BY month ASC
+    </select>
+
+</mapper>

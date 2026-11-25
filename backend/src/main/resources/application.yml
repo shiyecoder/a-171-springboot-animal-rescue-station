@@ -1,0 +1,43 @@
+# 服务器配置
+server:
+  port: 8081
+  tomcat:
+    # 允许上传大文件时不被提前断开连接（与 multipart.max-request-size 保持一致）
+    max-swallow-size: 200MB
+    max-http-form-post-size: 200MB
+
+# Spring配置
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/animal_rescue?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 200MB
+
+# MyBatis配置
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.animal.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 分页插件配置
+pagehelper:
+  helper-dialect: mysql
+  reasonable: true
+  support-methods-arguments: true
+
+# 文件上传保存路径
+file:
+  upload:
+    path: ${user.dir}/
+
+# JWT配置
+jwt:
+  secret: AnimalRescueStation2024SecretKey
+  expiration: 86400000

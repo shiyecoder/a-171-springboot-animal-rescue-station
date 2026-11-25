@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rescue.mapper.SysMenuMapper">
+
+    <!-- 菜单结果映射 -->
+    <resultMap id="BaseResultMap" type="com.rescue.entity.SysMenu">
+        <id column="id" property="id"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="menu_name" property="menuName"/>
+        <result column="path" property="path"/>
+        <result column="component" property="component"/>
+        <result column="icon" property="icon"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="menu_type" property="menuType"/>
+        <result column="permission" property="permission"/>
+        <result column="visible" property="visible"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, parent_id, menu_name, path, component, icon, sort_order,
+        menu_type, permission, visible, status, create_time
+    </sql>
+
+    <!-- 查询所有菜单（按排序号排序） -->
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_menu
+        ORDER BY sort_order ASC
+    </select>
+
+    <!-- 根据ID查询菜单 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM sys_menu
+        WHERE id = #{id}
+    </select>
+
+    <!-- 新增菜单 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_menu (parent_id, menu_name, path, component, icon, sort_order,
+                              menu_type, permission, visible, status, create_time)
+        VALUES (#{parentId}, #{menuName}, #{path}, #{component}, #{icon}, #{sortOrder},
+                #{menuType}, #{permission}, #{visible}, #{status}, NOW())
+    </insert>
+
+    <!-- 更新菜单 -->
+    <update id="update">
+        UPDATE sys_menu
+        <set>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="menuName != null and menuName != ''">menu_name = #{menuName},</if>
+            <if test="path != null">path = #{path},</if>
+            <if test="component != null">component = #{component},</if>
+            <if test="icon != null">icon = #{icon},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="menuType != null">menu_type = #{menuType},</if>
+            <if test="permission != null">permission = #{permission},</if>
+            <if test="visible != null">visible = #{visible},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除菜单 -->
+    <delete id="deleteById">
+        DELETE FROM sys_menu WHERE id = #{id}
+    </delete>
+
+    <!-- 根据角色ID查询菜单列表（关联角色菜单表） -->
+    <select id="findByRoleId" resultMap="BaseResultMap">
+        SELECT m.id, m.parent_id, m.menu_name, m.path, m.component, m.icon,
+               m.sort_order, m.menu_type, m.permission, m.visible, m.status, m.create_time
+        FROM sys_menu m
+        INNER JOIN sys_role_menu rm ON m.id = rm.menu_id
+        WHERE rm.role_id = #{roleId}
+        ORDER BY m.sort_order ASC
+    </select>
+
+    <!-- 查询角色对应的菜单ID列表 -->
+    <select id="findMenuIdsByRoleId" resultType="java.lang.Long">
+        SELECT menu_id
+        FROM sys_role_menu
+        WHERE role_id = #{roleId}
+    </select>
+
+    <!-- 删除角色的所有菜单关联 -->
+    <delete id="deleteRoleMenuByRoleId">
+        DELETE FROM sys_role_menu WHERE role_id = #{roleId}
+    </delete>
+
+    <!-- 批量插入角色菜单关联 -->
+    <insert id="insertRoleMenu">
+        INSERT INTO sys_role_menu (role_id, menu_id) VALUES
+        <foreach collection="menuIds" item="menuId" separator=",">
+            (#{roleId}, #{menuId})
+        </foreach>
+    </insert>
+
+    <!-- 根据父ID查询子菜单数量 -->
+    <select id="countByParentId" resultType="long">
+        SELECT COUNT(*) FROM sys_menu WHERE parent_id = #{parentId}
+    </select>
+
+</mapper>

@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rescue.mapper.AnimalInfoMapper">
+
+    <!-- 动物信息结果映射 -->
+    <resultMap id="BaseResultMap" type="com.rescue.entity.AnimalInfo">
+        <id column="id" property="id"/>
+        <result column="animal_name" property="animalName"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="breed" property="breed"/>
+        <result column="gender" property="gender"/>
+        <result column="age" property="age"/>
+        <result column="weight" property="weight"/>
+        <result column="color" property="color"/>
+        <result column="image" property="image"/>
+        <result column="health_status" property="healthStatus"/>
+        <result column="is_sterilized" property="isSterilized"/>
+        <result column="description" property="description"/>
+        <result column="rescue_location" property="rescueLocation"/>
+        <result column="rescue_time" property="rescueTime"/>
+        <result column="adopt_status" property="adoptStatus"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="category_name" property="categoryName"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        a.id, a.animal_name, a.category_id, a.breed, a.gender, a.age, a.weight, a.color,
+        a.image, a.health_status, a.is_sterilized, a.description, a.rescue_location,
+        a.rescue_time, a.adopt_status, a.status, a.create_time, a.update_time
+    </sql>
+
+    <!-- 分页查询动物列表（关联分类获取分类名称） -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               c.category_name
+        FROM animal_info a
+        LEFT JOIN animal_category c ON a.category_id = c.id
+        <where>
+            <if test="animalName != null and animalName != ''">
+                AND (a.animal_name LIKE CONCAT('%', #{animalName}, '%') OR a.breed LIKE CONCAT('%', #{animalName}, '%'))
+            </if>
+            <if test="categoryId != null">
+                AND a.category_id = #{categoryId}
+            </if>
+            <if test="gender != null">
+                AND a.gender = #{gender}
+            </if>
+            <if test="healthStatus != null">
+                AND a.health_status = #{healthStatus}
+            </if>
+            <if test="adoptStatus != null">
+                AND a.adopt_status = #{adoptStatus}
+            </if>
+            <if test="status != null">
+                AND a.status = #{status}
+            </if>
+        </where>
+        ORDER BY a.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 查询动物总数 -->
+    <select id="countList" resultType="long">
+        SELECT COUNT(*)
+        FROM animal_info a
+        <where>
+            <if test="animalName != null and animalName != ''">
+                AND (a.animal_name LIKE CONCAT('%', #{animalName}, '%') OR a.breed LIKE CONCAT('%', #{animalName}, '%'))
+            </if>
+            <if test="categoryId != null">
+                AND a.category_id = #{categoryId}
+            </if>
+            <if test="gender != null">
+                AND a.gender = #{gender}
+            </if>
+            <if test="healthStatus != null">
+                AND a.health_status = #{healthStatus}
+            </if>
+            <if test="adoptStatus != null">
+                AND a.adopt_status = #{adoptStatus}
+            </if>
+            <if test="status != null">
+                AND a.status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据ID查询动物详情 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               c.category_name
+        FROM animal_info a
+        LEFT JOIN animal_category c ON a.category_id = c.id
+        WHERE a.id = #{id}
+    </select>
+
+    <!-- 新增动物信息 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO animal_info (animal_name, category_id, breed, gender, age, weight, color,
+                                 image, health_status, is_sterilized, description, rescue_location,
+                                 rescue_time, adopt_status, status, create_time, update_time)
+        VALUES (#{animalName}, #{categoryId}, #{breed}, #{gender}, #{age}, #{weight}, #{color},
+                #{image}, #{healthStatus}, #{isSterilized}, #{description}, #{rescueLocation},
+                #{rescueTime}, #{adoptStatus}, #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新动物信息 -->
+    <update id="update">
+        UPDATE animal_info
+        <set>
+            <if test="animalName != null and animalName != ''">animal_name = #{animalName},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="breed != null">breed = #{breed},</if>
+            <if test="gender != null">gender = #{gender},</if>
+            <if test="age != null">age = #{age},</if>
+            <if test="weight != null">weight = #{weight},</if>
+            <if test="color != null">color = #{color},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="healthStatus != null">health_status = #{healthStatus},</if>
+            <if test="isSterilized != null">is_sterilized = #{isSterilized},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="rescueLocation != null">rescue_location = #{rescueLocation},</if>
+            <if test="rescueTime != null">rescue_time = #{rescueTime},</if>
+            <if test="adoptStatus != null">adopt_status = #{adoptStatus},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除动物信息 -->
+    <delete id="deleteById">
+        DELETE FROM animal_info WHERE id = #{id}
+    </delete>
+
+    <!-- 查询在站动物总数（状态为上架） -->
+    <select id="countTotal" resultType="long">
+        SELECT COUNT(*) FROM animal_info WHERE status = 1
+    </select>
+
+    <!-- 按分类统计动物数量（关联分类表获取分类名称） -->
+    <select id="countByCategory" resultType="java.util.Map">
+        SELECT c.category_name AS name, COUNT(a.id) AS value
+        FROM animal_info a
+        LEFT JOIN animal_category c ON a.category_id = c.id
+        WHERE a.status = 1
+        GROUP BY a.category_id, c.category_name
+        ORDER BY value DESC
+    </select>
+
+    <!-- 按健康状态统计动物数量 -->
+    <select id="countByHealthStatus" resultType="java.util.Map">
+        SELECT health_status AS name, COUNT(*) AS value
+        FROM animal_info
+        WHERE status = 1
+        GROUP BY health_status
+    </select>
+
+    <!-- 按月统计救助数量（近12个月） -->
+    <select id="countRescueByMonth" resultType="java.util.Map">
+        SELECT DATE_FORMAT(rescue_time, '%Y-%m') AS month, COUNT(*) AS count
+        FROM animal_info
+        WHERE rescue_time IS NOT NULL
+          AND rescue_time >= DATE_SUB(CURDATE(), INTERVAL 12 MONTH)
+        GROUP BY DATE_FORMAT(rescue_time, '%Y-%m')
+        ORDER BY month ASC
+    </select>
+
+    <!-- 查询最新的待领养动物 -->
+    <select id="findLatest" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               c.category_name
+        FROM animal_info a
+        LEFT JOIN animal_category c ON a.category_id = c.id
+        WHERE a.adopt_status = 0 AND a.status = 1
+        ORDER BY a.create_time DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

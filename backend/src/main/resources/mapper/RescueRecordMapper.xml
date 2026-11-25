@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.animal.mapper.RescueRecordMapper">
+
+    <select id="selectPage" resultType="com.animal.entity.RescueRecord">
+        SELECT r.*, a.name AS animalName
+        FROM rescue_record r
+        LEFT JOIN animal_info a ON r.animal_id = a.id
+        <where>
+            <if test="rescuer != null and rescuer != ''">
+                AND r.rescuer LIKE CONCAT('%', #{rescuer}, '%')
+            </if>
+            <if test="animalId != null">
+                AND r.animal_id = #{animalId}
+            </if>
+        </where>
+        ORDER BY r.create_time DESC
+    </select>
+
+    <select id="selectById" parameterType="java.lang.Long" resultType="com.animal.entity.RescueRecord">
+        SELECT r.*, a.name AS animalName
+        FROM rescue_record r
+        LEFT JOIN animal_info a ON r.animal_id = a.id
+        WHERE r.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.animal.entity.RescueRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO rescue_record (animal_id, rescuer, rescue_time, rescue_location, animal_condition, treatment, create_time)
+        VALUES (#{animalId}, #{rescuer}, #{rescueTime}, #{rescueLocation}, #{animalCondition}, #{treatment}, NOW())
+    </insert>
+
+    <update id="update" parameterType="com.animal.entity.RescueRecord">
+        UPDATE rescue_record
+        <set>
+            <if test="animalId != null">animal_id = #{animalId},</if>
+            <if test="rescuer != null and rescuer != ''">rescuer = #{rescuer},</if>
+            <if test="rescueTime != null">rescue_time = #{rescueTime},</if>
+            <if test="rescueLocation != null and rescueLocation != ''">rescue_location = #{rescueLocation},</if>
+            <if test="animalCondition != null and animalCondition != ''">animal_condition = #{animalCondition},</if>
+            <if test="treatment != null and treatment != ''">treatment = #{treatment},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM rescue_record WHERE id = #{id}
+    </delete>
+
+    <select id="countTotal" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM rescue_record
+    </select>
+
+    <select id="countByMonth" resultType="java.util.Map">
+        SELECT DATE_FORMAT(rescue_time, '%Y-%m') AS month, COUNT(*) AS count
+        FROM rescue_record
+        WHERE rescue_time >= DATE_SUB(NOW(), INTERVAL 12 MONTH)
+        GROUP BY month
+        ORDER BY month
+    </select>
+
+</mapper>

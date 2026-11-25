@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rescue.mapper.VolunteerApplyMapper">
+
+    <!-- 志愿者申请结果映射 -->
+    <resultMap id="BaseResultMap" type="com.rescue.entity.VolunteerApply">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="real_name" property="realName"/>
+        <result column="phone" property="phone"/>
+        <result column="skill" property="skill"/>
+        <result column="available_time" property="availableTime"/>
+        <result column="motivation" property="motivation"/>
+        <result column="audit_status" property="auditStatus"/>
+        <result column="audit_remark" property="auditRemark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="username" property="username"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        v.id, v.user_id, v.real_name, v.phone, v.skill, v.available_time,
+        v.motivation, v.audit_status, v.audit_remark, v.create_time
+    </sql>
+
+    <!-- 分页查询志愿者申请列表（关联用户表） -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.username
+        FROM volunteer_apply v
+        LEFT JOIN sys_user u ON v.user_id = u.id
+        <where>
+            <if test="realName != null and realName != ''">
+                AND v.real_name LIKE CONCAT('%', #{realName}, '%')
+            </if>
+            <if test="auditStatus != null">
+                AND v.audit_status = #{auditStatus}
+            </if>
+            <if test="userId != null">
+                AND v.user_id = #{userId}
+            </if>
+        </where>
+        ORDER BY v.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 查询志愿者申请总数 -->
+    <select id="countList" resultType="long">
+        SELECT COUNT(*)
+        FROM volunteer_apply v
+        <where>
+            <if test="realName != null and realName != ''">
+                AND v.real_name LIKE CONCAT('%', #{realName}, '%')
+            </if>
+            <if test="auditStatus != null">
+                AND v.audit_status = #{auditStatus}
+            </if>
+            <if test="userId != null">
+                AND v.user_id = #{userId}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据ID查询志愿者申请详情 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               u.username
+        FROM volunteer_apply v
+        LEFT JOIN sys_user u ON v.user_id = u.id
+        WHERE v.id = #{id}
+    </select>
+
+    <!-- 新增志愿者申请 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO volunteer_apply (user_id, real_name, phone, skill, available_time,
+                                      motivation, audit_status, create_time)
+        VALUES (#{userId}, #{realName}, #{phone}, #{skill}, #{availableTime},
+                #{motivation}, #{auditStatus}, NOW())
+    </insert>
+
+    <!-- 更新志愿者申请（审核） -->
+    <update id="update">
+        UPDATE volunteer_apply
+        <set>
+            <if test="realName != null and realName != ''">real_name = #{realName},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="skill != null">skill = #{skill},</if>
+            <if test="availableTime != null">available_time = #{availableTime},</if>
+            <if test="motivation != null">motivation = #{motivation},</if>
+            <if test="auditStatus != null">audit_status = #{auditStatus},</if>
+            <if test="auditRemark != null">audit_remark = #{auditRemark},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除志愿者申请 -->
+    <delete id="deleteById">
+        DELETE FROM volunteer_apply WHERE id = #{id}
+    </delete>
+
+    <!-- 已通过志愿者总数 -->
+    <select id="countApproved" resultType="long">
+        SELECT COUNT(*) FROM volunteer_apply WHERE audit_status = 1
+    </select>
+
+    <!-- 按月统计申请数量（近6个月） -->
+    <select id="countByMonth" resultType="java.util.Map">
+        SELECT DATE_FORMAT(create_time, '%Y-%m') AS month, COUNT(*) AS count
+        FROM volunteer_apply
+        WHERE create_time &gt;= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+        GROUP BY DATE_FORMAT(create_time, '%Y-%m')
+        ORDER BY month ASC
+    </select>
+
+</mapper>

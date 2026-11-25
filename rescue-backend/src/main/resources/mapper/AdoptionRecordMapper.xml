@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.rescue.mapper.AdoptionRecordMapper">
+
+    <!-- 领养记录结果映射 -->
+    <resultMap id="BaseResultMap" type="com.rescue.entity.AdoptionRecord">
+        <id column="id" property="id"/>
+        <result column="apply_id" property="applyId"/>
+        <result column="user_id" property="userId"/>
+        <result column="animal_id" property="animalId"/>
+        <result column="adopt_time" property="adoptTime"/>
+        <result column="follow_status" property="followStatus"/>
+        <result column="follow_remark" property="followRemark"/>
+        <result column="follow_time" property="followTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="animal_name" property="animalName"/>
+        <result column="username" property="username"/>
+        <result column="nickname" property="nickname"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        ar.id, ar.apply_id, ar.user_id, ar.animal_id, ar.adopt_time,
+        ar.follow_status, ar.follow_remark, ar.follow_time, ar.create_time
+    </sql>
+
+    <!-- 分页查询领养记录（关联动物表和用户表） -->
+    <select id="findList" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               a.animal_name,
+               u.username,
+               u.nickname
+        FROM adoption_record ar
+        LEFT JOIN animal_info a ON ar.animal_id = a.id
+        LEFT JOIN sys_user u ON ar.user_id = u.id
+        <where>
+            <if test="username != null and username != ''">
+                AND u.username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="nickname != null and nickname != ''">
+                AND u.nickname LIKE CONCAT('%', #{nickname}, '%')
+            </if>
+            <if test="animalName != null and animalName != ''">
+                AND a.animal_name LIKE CONCAT('%', #{animalName}, '%')
+            </if>
+            <if test="followStatus != null">
+                AND ar.follow_status = #{followStatus}
+            </if>
+        </where>
+        ORDER BY ar.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 查询领养记录总数 -->
+    <select id="countList" resultType="long">
+        SELECT COUNT(*)
+        FROM adoption_record ar
+        LEFT JOIN animal_info a ON ar.animal_id = a.id
+        LEFT JOIN sys_user u ON ar.user_id = u.id
+        <where>
+            <if test="username != null and username != ''">
+                AND u.username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="nickname != null and nickname != ''">
+                AND u.nickname LIKE CONCAT('%', #{nickname}, '%')
+            </if>
+            <if test="animalName != null and animalName != ''">
+                AND a.animal_name LIKE CONCAT('%', #{animalName}, '%')
+            </if>
+            <if test="followStatus != null">
+                AND ar.follow_status = #{followStatus}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据ID查询领养记录详情 -->
+    <select id="findById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>,
+               a.animal_name,
+               u.username,
+               u.nickname
+        FROM adoption_record ar
+        LEFT JOIN animal_info a ON ar.animal_id = a.id
+        LEFT JOIN sys_user u ON ar.user_id = u.id
+        WHERE ar.id = #{id}
+    </select>
+
+    <!-- 新增领养记录 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO adoption_record (apply_id, user_id, animal_id, adopt_time, follow_status, create_time)
+        VALUES (#{applyId}, #{userId}, #{animalId}, #{adoptTime}, #{followStatus}, NOW())
+    </insert>
+
+    <!-- 更新领养记录（回访） -->
+    <update id="update">
+        UPDATE adoption_record
+        <set>
+            <if test="followStatus != null">follow_status = #{followStatus},</if>
+            <if test="followRemark != null">follow_remark = #{followRemark},</if>
+            <if test="followTime != null">follow_time = #{followTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 成功领养总数 -->
+    <select id="countTotal" resultType="long">
+        SELECT COUNT(*) FROM adoption_record
+    </select>
+
+</mapper>
